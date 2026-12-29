@@ -518,3 +518,96 @@ color:var(--t1);font-size:13.5px;font-weight:600;
 white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .mini-meta:hover .mini-title{color:var(--gold2);}
+
+/* ════════════════════════════════════════════════════════════
+   HOME REDESIGN — white light default, dark night edition.
+   Home with daily proverb, tonight's story, collections that
+   change every evening, categories without counters.
+   ════════════════════════════════════════════════════════════ */
+:root{
+--bg:#10131f; --bg2:#171b2c; --bg3:#1d2238;
+--gold:#e0a458; --gold2:#f0b84a; --gold3:#f8d070;
+--ember:#d96f4e; --ember2:#b84a2b;
+--t1:#f3ead8; --t2:#cbbfa5; --t3:#9aa3c0;
+--card:#171b2c; --border:#2a2f45;
+--indigo:#24356e; --coral:#d96f4e;
+}
+[data-theme="light"]{
+--bg:#ffffff; --bg2:#ffffff; --bg3:#f4f4f7;
+--gold:#b84a2b; --gold2:#c2502e; --gold3:#8a3a20;
+--ember:#d96f4e; --ember2:#b84a2b;
+--t1:#17171c; --t2:#44444e; --t3:#8a8a94;
+--card:#ffffff; --border:#e5e5ea;
+}
+#home{background:var(--bg);}
+.home-topbar{background:var(--bg);border-bottom:none;padding:14px 16px 8px;}
+.home-logo{color:var(--t1);letter-spacing:0;}
+.home-logo span{color:var(--coral);}
+.home-logo:hover{color:var(--t1);text-shadow:none;}
+.icon-btn{color:var(--t2);background:var(--bg);border:1px solid var(--border);
+width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.lang-pill{border:1px solid var(--border);}
+.lang-pill button{background:transparent;color:var(--t3);}
+.lang-pill button.on{background:var(--ember2);color:#fff;}
+.home-search{background:var(--bg);border-bottom:none;padding:6px 16px 10px;gap:8px;}
+.home-search .search-ic{color:var(--t3);display:flex;}
+#story-search{background:var(--bg);border:1px solid var(--border);color:var(--t1);}
+#story-search:focus{border-color:var(--coral);background:var(--bg);}
+.search-clear{background:var(--bg);border:1px solid var(--border);color:var(--t2);}
+.home-scroll{flex:1;overflow-y:auto;padding:0 16px 18px;scrollbar-width:none;}
+.home-scroll::-webkit-scrollbar{display:none;}
+.weave{height:6px;border-radius:3px;margin:2px 0 14px;
+background:repeating-linear-gradient(90deg,#24356e 0 16px,var(--bg) 16px 19px,#b84a2b 19px 26px,var(--bg) 26px 29px,#c9973f 29px 38px,var(--bg) 38px 41px);}
+.owe-card{background:var(--indigo);color:#fff;border-radius:17px;padding:14px;margin-bottom:16px;}
+.owe-kick{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#f0b84a;margin-bottom:6px;font-weight:700;}
+.owe-text{font-family:'Cormorant Garamond',serif;font-size:19px;line-height:1.4;font-style:italic;}
+.owe-card small{display:block;font-size:11.5px;color:#cfd6ee;margin-top:6px;line-height:1.45;}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;
+font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);
+font-weight:700;margin:8px 0 9px;scroll-margin-top:10px;}
+.sec-note{color:var(--coral);letter-spacing:0;text-transform:none;font-weight:600;}
+.tonight-card{position:relative;border-radius:19px;min-height:215px;margin-bottom:16px;
+background-size:cover;background-position:center;overflow:hidden;color:#fff;
+display:flex;align-items:flex-end;}
+.tonight-txt{padding:16px;width:100%;}
+.tonight-meta{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#f0b84a;font-weight:700;margin-bottom:5px;}
+.tonight-txt h2{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.05;}
+.tonight-txt p{font-size:12.5px;color:#ececf2;margin-top:5px;line-height:1.45;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.tonight-row{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.tonight-play{width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;
+font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tonight-save{border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:16px;
+padding:9px 13px;font-size:11.5px;font-weight:600;}
+.tonight-save.saved{background:rgba(255,255,255,.18);}
+.collections-rail{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none;}
+.collections-rail::-webkit-scrollbar{display:none;}
+.collection-chip{flex:0 0 auto;border:1px solid var(--border);border-radius:15px;
+padding:8px 12px;font-size:11.5px;font-weight:600;color:var(--t2);background:var(--bg);}
+.collection-chip.on{background:var(--coral);border-color:var(--coral);color:#fff;}
+.filter-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;
+padding:0;margin-bottom:6px;border-bottom:none;background:transparent;}
+.cat-tile{text-align:left;background:var(--card);border:1px solid var(--border);
+border-radius:13px;padding:11px 12px;color:var(--t1);}
+.cat-tile i{display:block;width:22px;height:4px;border-radius:2px;margin-bottom:8px;}
+.cat-tile b{display:block;font-size:13.5px;line-height:1.25;}
+.cat-tile small{font-size:10.5px;color:var(--t3);}
+.cat-tile.on{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral);}
+.story-grid{padding:0;overflow:visible;}
+.story-card{background:var(--card);border:1px solid var(--border);}
+.card-art{position:relative;background-size:cover;background-position:center;}
+.card-mark{position:absolute;left:12px;bottom:12px;width:26px;height:5px;border-radius:3px;}
+.card-title{color:var(--t1);}
+.card-cat{color:var(--t3);}
+.yo-ready{color:#2e7d5b;font-weight:700;text-transform:none;letter-spacing:0;}
+.yo-pending{color:var(--coral);font-weight:700;text-transform:none;letter-spacing:0;}
+.card-save{font-size:17px;color:var(--t3);padding:6px;flex-shrink:0;}
+.card-save.saved{color:var(--coral);}
+.card-play{color:var(--coral);font-size:20px;}
+.bottom-nav{display:flex;justify-content:space-around;flex-shrink:0;
+border-top:1px solid var(--border);background:var(--bg);padding:9px 0 13px;}
+.bnav{display:flex;flex-direction:column;align-items:center;gap:2px;
+font-size:10px;color:var(--t3);font-weight:600;padding:2px 14px;}
+.bnav-ic{font-size:17px;line-height:1;}
+.bnav.on{color:var(--t1);}
+.mini-player{bottom:76px;}

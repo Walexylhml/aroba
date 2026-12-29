@@ -4,12 +4,47 @@
 // ── Category topic images (Wikimedia Commons, freely licensed) ──────────────
 // One befitting image per category, replacing the old emoji card art.
 const CATEGORY_IMAGES = {
-  history: 'https://upload.wikimedia.org/wikipedia/commons/a/a1/WLA_brooklynmuseum_Yoruba_Beaded_Crown_Ade_2.jpg',                                   // Ìtàn Ọba — Yoruba beaded crown (ade)
-  warlord: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/MARKK_C2328_Warrior_Chief_DSC-1248.jpg/1280px-MARKK_C2328_Warrior_Chief_DSC-1248.jpg', // Ológun — warrior chief figure
-  slave:   'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Badagry_slave_history.jpg/1280px-Badagry_slave_history.jpg',                    // Ìtàn Ẹrú — Badagry slave-history memorial
-  book:    'https://upload.wikimedia.org/wikipedia/commons/4/4f/Timbuktu-manuscripts-astronomy-mathematics.jpg',                                    // Ìwé — Timbuktu manuscript
+  'itan-oba': 'https://upload.wikimedia.org/wikipedia/commons/a/a1/WLA_brooklynmuseum_Yoruba_Beaded_Crown_Ade_2.jpg',                                   // Ìtàn Ọba — Yoruba beaded crown (ade)
+  ologun: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/MARKK_C2328_Warrior_Chief_DSC-1248.jpg/1280px-MARKK_C2328_Warrior_Chief_DSC-1248.jpg', // Ológun — warrior chief figure
+  'itan-eru':   'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Badagry_slave_history.jpg/1280px-Badagry_slave_history.jpg',                    // Ìtàn Ẹrú — Badagry slave-history memorial
+  iwe:    'https://upload.wikimedia.org/wikipedia/commons/4/4f/Timbuktu-manuscripts-astronomy-mathematics.jpg',                                    // Ìwé — Timbuktu manuscript
   orisa:   'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Osun_Osogbo_Scared_Grove_04.jpg/1280px-Osun_Osogbo_Scared_Grove_04.jpg',        // Òrìṣà — Osun-Osogbo grove sculpture
-  women:   'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Moremi_Statue_I.jpg/1280px-Moremi_Statue_I.jpg'                                  // Obìnrin — Moremi statue, Ile-Ife
+  obinrin:   'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Moremi_Statue_I.jpg/1280px-Moremi_Statue_I.jpg'                                  // Obìnrin — Moremi statue, Ile-Ife
+};
+
+// Category colour marks (identity without emoji or counters)
+const CATEGORY_MARKS = {
+  all:'#c9973f','itan-oba':'#d96f4e',aare:'#b84a2b',ologun:'#8e3b46',
+  'itan-eru':'#5b5f7a',orisa:'#24356e',iwe:'#1d5c50',obinrin:'#2e6f8e',
+  diaspora:'#7a5c2e',legends:'#3f7a4e',naija:'#4a6b8a'
+};
+
+// Proverbs of the day — rotate daily. Wording for the owner's native review.
+const PROVERBS = [
+  {yo:'Bí ọmọ kò bá pàdé àlọ́, yóò pàdé Àrọba; Àrọba ni baba gbogbo àlọ́.',
+   en:'If a child does not find a story, he will find Àrọba — Àrọba is the father of all stories.'},
+  {yo:'Ìwà l’ẹ̀wà.', en:'Character is beauty.'},
+  {yo:'Àgbà kì í wà l’ọ́jà, k’órí ọmọ tuntun wọ́.',
+   en:'An elder is not in the market while a newborn’s head goes crooked.'},
+  {yo:'Ọwọ́ ọmọdé kò tó pẹpẹ, ti àgbà kò wọ akèrègbè.',
+   en:'A child’s hand cannot reach the shelf; an elder’s cannot enter the gourd.'}
+];
+
+// Collections for tonight — the rail re-orders every evening so a
+// different collection leads. Each maps to real categories in the library.
+const COLLECTIONS = [
+  {key:'courage', en:'For courage', yo:'Fún ìgboyà', cats:['ologun','aare']},
+  {key:'bedtime', en:'Bedtime àlọ́', yo:'Àlọ́ alẹ́', cats:['iwe']},
+  {key:'women', en:'Great women', yo:'Àwọn obìnrin ńlá', cats:['obinrin']},
+  {key:'kings', en:'Kings & histories', yo:'Ìtàn ọba', cats:['itan-oba']},
+  {key:'kids', en:'Kids & family', yo:'Àwọn ọmọdé', cats:['iwe','legends']},
+  {key:'decision', en:'Before a big decision', yo:'Kí a tó pinnu', cats:['orisa','iwe']},
+  {key:'diaspora', en:'Across the water', yo:'Lókè òkun', cats:['diaspora']}
+];
+
+const THEME_ICONS = {
+  moon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>',
+  sun:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>'
 };
 
 class ArobaApp {
@@ -20,8 +55,16 @@ this.engine = new ArobaEngine();
 // to English with a visible "translation in progress" note (never silently).
 this.lang = localStorage.getItem('aroba_lang') || 'en';
 this.engine.lang = this.lang;
-this.theme = 'dark';
+// Light (white) is the default; a saved choice wins.
+this.theme = localStorage.getItem('aroba_theme') || 'light';
+this.collection = null;   // active collection key, if any
+this.calabashOnly = false;
+try { this.calabash = new Set(JSON.parse(localStorage.getItem('aroba_calabash') || '[]')); }
+catch (e) { this.calabash = new Set(); }
 this.filter = 'all';
+this.collection = null;
+this.calabashOnly = false;
+this._syncNav();
 this.search = '';
 this._searchIndex = new Map();
 this.currentStory = null;
@@ -59,12 +102,14 @@ return this.lang === 'yo' && !story.yo_full;
 
 // ── Boot ──────────────────────────────────────────────────────────────────
 init() {
+this._applyTheme();
 this._buildDOM();
 this._bindEngine();
 this._bindUI();
 this._registerSW();
-// Sync splash + lang toggles to the active language
-if (this.splashLang) this.splashLang(this.lang);
+document.querySelectorAll('[data-lang]').forEach(el => {
+el.classList.toggle('on', el.dataset.lang === this.lang);
+});
 // Preload voices
 window.speechSynthesis.getVoices();
 window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -80,30 +125,135 @@ navigator.serviceWorker.register('./sw.js').catch(() => {});
 // ── DOM Builder ───────────────────────────────────────────────────────────
 _buildDOM() {
 this._buildNav();
+this._renderHomeSections();
 this._renderGrid();
+}
+
+// Day number drives tonight's story, proverb and collection order.
+_daySeed() {
+const now = new Date();
+return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+}
+
+_tonightStory() {
+const list = window.STORIES || [];
+if (!list.length) return null;
+return list[this._daySeed() % list.length];
+}
+
+_renderHomeSections() {
+const yo = this.lang === 'yo';
+const seed = this._daySeed();
+// Proverb of the day
+const prov = PROVERBS[seed % PROVERBS.length];
+const owe = document.getElementById('owe-card');
+if (owe) owe.innerHTML = `
+<div class="owe-kick">${yo ? 'Òwe òní' : 'Òwe òní · Proverb of the day'}</div>
+<p class="owe-text">“${prov.yo}”</p>
+<small>${prov.en}</small>`;
+// Tonight's story
+const s = this._tonightStory();
+const hero = document.getElementById('tonight-hero');
+if (hero && s) {
+const img = this._catImage(s.category);
+const saved = this.calabash.has(s.id);
+hero.innerHTML = `
+<div class="tonight-card" ${img ? `style="background-image:linear-gradient(to top,rgba(10,10,18,.92),rgba(10,10,18,.05) 58%),url('${img}')"` : `style="background:${s.grad}"`}>
+<div class="tonight-txt">
+<div class="tonight-meta">${this._catLabel(s.category)}${s.yo_full ? ' · Yorùbá ready' : ''}</div>
+<h2>${this._txt(s.title)}</h2>
+<p>${this._txt(s.desc) || (s.desc && s.desc.en) || ''}</p>
+<div class="tonight-row">
+<button class="tonight-play" type="button" onclick="app.openStory('${s.id}')" aria-label="Play tonight's story">▶</button>
+<button class="tonight-save${saved ? ' saved' : ''}" type="button" onclick="app._toggleCalabash('${s.id}',event)">${saved ? 'In your calabash' : 'Save to calabash'}</button>
+</div></div></div>`;
+}
+// Collections rail: rotate so tonight's collection leads
+const rail = document.getElementById('collections-rail');
+if (rail) {
+const ordered = COLLECTIONS.map((c, i) => COLLECTIONS[(seed + i) % COLLECTIONS.length]);
+rail.innerHTML = ordered.map((c, i) => `
+<button class="collection-chip${this.collection === c.key ? ' on' : ''}" type="button"
+onclick="app._openCollection('${c.key}')">${yo ? c.yo : c.en}${i === 0 ? ' · tonight' : ''}</button>`).join('');
+}
+// Section labels
+const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+set('tonight-label', yo ? 'Ìtàn alẹ́ yìí' : "Tonight's story");
+set('collections-label', yo ? 'Àkójọ fún alẹ́ yìí' : 'Collections for tonight');
+set('categories-label', yo ? 'Ẹ̀ka ìtàn' : 'Categories');
+}
+
+_openCollection(key) {
+this.collection = this.collection === key ? null : key;
+this.calabashOnly = false;
+this._syncNav();
+this._renderHomeSections();
+this._renderGrid();
+this._scrollToStories();
+}
+
+_toggleCalabash(id, ev) {
+if (ev) ev.stopPropagation();
+if (this.calabash.has(id)) this.calabash.delete(id); else this.calabash.add(id);
+try { localStorage.setItem('aroba_calabash', JSON.stringify([...this.calabash])); } catch (e) {}
+this._renderHomeSections();
+this._renderGrid();
+}
+
+_scrollToStories() {
+const el = document.getElementById('stories-label');
+if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+_syncNav() {
+const home = document.getElementById('nav-home');
+const cal = document.getElementById('nav-calabash');
+if (home) home.classList.toggle('on', !this.calabashOnly);
+if (cal) cal.classList.toggle('on', this.calabashOnly);
 }
 
 _buildNav() {
 const nav = window.STORY_NAV || [{ key: 'all', yo: 'Gbogbo', en: 'All' }];
 document.getElementById('filter-tabs').innerHTML = nav.map(n => {
-const label = this.lang === 'yo' ? n.yo : n.en;
-const on = (n.key === this.filter && !this.search.trim()) ? ' on' : '';
-return `<button class="ftab${on}" data-cat="${n.key}">${label}</button>`;
+const on = (n.key === this.filter && !this.search.trim() && !this.collection && !this.calabashOnly) ? ' on' : '';
+const primary = this.lang === 'yo' ? n.yo : n.en;
+const secondary = this.lang === 'yo' ? n.en : n.yo;
+return `<button class="cat-tile${on}" data-cat="${n.key}">
+<i style="background:${CATEGORY_MARKS[n.key] || '#c9973f'}"></i>
+<b>${primary}</b><small>${secondary}</small></button>`;
 }).join('');
 }
 
 _renderGrid() {
 const q = (this.search || '').trim().toLowerCase();
 let list = window.STORIES || [];
-if (q) {
+if (this.calabashOnly) {
+list = list.filter(s => this.calabash.has(s.id));
+} else if (this.collection) {
+const col = COLLECTIONS.find(c => c.key === this.collection);
+if (col) list = list.filter(s => col.cats.includes(s.category));
+} else if (q) {
 // App-wide search: match across every category.
 list = list.filter(s => this._matchStory(s, q));
 } else if (this.filter !== 'all') {
 list = list.filter(s => s.category === this.filter);
 }
+const heading = document.getElementById('stories-label');
+if (heading) {
+const yo = this.lang === 'yo';
+if (this.calabashOnly) heading.textContent = yo ? 'Kálàbàṣì mi' : 'My calabash';
+else if (this.collection) {
+const col = COLLECTIONS.find(c => c.key === this.collection);
+heading.textContent = col ? (yo ? col.yo : col.en) : 'Stories';
+} else if (q) heading.textContent = yo ? 'Àbájáde ìwá' : 'Search results';
+else if (this.filter !== 'all') heading.textContent = this._catLabel(this.filter);
+else heading.textContent = yo ? 'Gbogbo ìtàn' : 'All stories';
+}
 const grid = document.getElementById('story-grid');
 if (!list.length) {
-const msg = q
+const msg = this.calabashOnly
+? (this.lang === 'yo' ? 'Kálàbàṣì rẹ ṣófo. Fi ìtàn pamọ́ láti Home.' : 'Your calabash is empty. Save a story from Home.')
+: q
 ? (this.lang === 'yo' ? 'Kò sí ìtàn tó bá ' : 'No stories match ') + '“' + this._esc(q) + '”.'
 : (this.lang === 'yo' ? 'Kò sí ìtàn síbẹ̀.' : 'No stories yet.');
 grid.innerHTML = `<div class="no-results">${msg}</div>`;
@@ -131,23 +281,24 @@ _storyCardHTML(s) {
 const title = this._txt(s.title);
 const desc = this._txt(s.desc) || (s.desc && s.desc.en) || '';
 const pending = this._isPending(s)
-? `<span class="yo-pending" title="Yoruba translation in progress">🔸 YO</span>` : '';
+? `<span class="yo-pending" title="Yoruba translation in progress">YO ìtumọ̀ ń bọ̀</span>`
+: (s.yo_full ? `<span class="yo-ready">Yorùbá ready</span>` : '');
 const img = this._catImage(s.category);
 const art = img
 ? `<div class="card-art" style="background-image:url('${img}')"></div>`
-: `<div class="card-art" style="background:${s.grad}">${s.emoji}</div>`;
+: `<div class="card-art" style="background:${s.grad}"><span class="card-mark" style="background:${CATEGORY_MARKS[s.category] || '#c9973f'}"></span></div>`;
 return `
 <div class="story-card" onclick="app.openStory('${s.id}')">
 ${art}
 <div class="card-body">
-<div class="card-cat">${s.emoji} ${this._catLabel(s.category)} ${pending}</div>
+<div class="card-cat">${this._catLabel(s.category)} ${pending}</div>
 <div class="card-title">${title}</div>
 <div class="card-desc">${desc}</div>
-<div class="card-meta">
-<span>⭐ ${s.rating}</span>
-<span>🕐 ${s.duration}</span>
+<div class="card-meta"><span>${s.duration}</span></div>
 </div>
-</div>
+<button class="card-save${this.calabash.has(s.id) ? ' saved' : ''}" type="button"
+title="Save to calabash" aria-label="Save to calabash"
+onclick="app._toggleCalabash('${s.id}',event)">◍</button>
 <div class="card-play">▶</div>
 </div>`;
 }
@@ -210,9 +361,31 @@ homeLogo.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preven
 document.getElementById('chat-input').addEventListener('keydown', (e) => {
 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this._sendChat(); }
 });
-// Lang tabs in home
-document.getElementById('home-lang-yo').onclick = () => this._setLang('yo');
-document.getElementById('home-lang-en').onclick = () => this._setLang('en');
+// Bottom nav: Home / Calabash / Ask
+const navHome = document.getElementById('nav-home');
+if (navHome) navHome.onclick = () => {
+this.calabashOnly = false; this.collection = null;
+this._syncNav(); this._renderHomeSections(); this._renderGrid();
+const sc = document.getElementById('home-scroll');
+if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+this.showScreen('home');
+};
+const navCal = document.getElementById('nav-calabash');
+if (navCal) navCal.onclick = () => {
+this.calabashOnly = true; this.collection = null;
+this._syncNav(); this._renderHomeSections(); this._renderGrid();
+this._scrollToStories();
+};
+const navAsk = document.getElementById('nav-ask');
+if (navAsk) navAsk.onclick = () => {
+const s = this.currentStory || this._tonightStory();
+if (!s) return;
+this.openStory(s.id);
+const body = document.querySelector('.chat-body');
+if (body) body.classList.add('open');
+const input = document.getElementById('chat-input');
+if (input) input.focus();
+};
 
 // Back prompt
 const bpKeep = document.getElementById('bp-keep');
@@ -253,7 +426,7 @@ this.chatHistory = [];
 // Set header
 document.getElementById('story-title-bar').textContent = this._txt(story.title);
 document.getElementById('story-cat-tag').textContent =
-`${story.emoji} ${this._catLabel(story.category)}`;
+this._catLabel(story.category);
 
 // Build text panel
 this._buildTextPanel(story);
@@ -346,6 +519,9 @@ goHomeReset() {
 this.engine.stop();
 this._hideMini();
 this.filter = 'all';
+this.collection = null;
+this.calabashOnly = false;
+this._syncNav();
 this.search = '';
 const inp = document.getElementById('story-search');
 if (inp) inp.value = '';
@@ -353,8 +529,19 @@ const clr = document.getElementById('search-clear');
 if (clr) clr.classList.remove('show');
 this._buildNav();
 this._renderGrid();
-const grid = document.getElementById('story-grid');
-if (grid) grid.scrollTop = 0;
+const heading = document.getElementById('stories-label');
+if (heading) {
+const yo = this.lang === 'yo';
+if (this.calabashOnly) heading.textContent = yo ? 'Kálàbàṣì mi' : 'My calabash';
+else if (this.collection) {
+const col = COLLECTIONS.find(c => c.key === this.collection);
+heading.textContent = col ? (yo ? col.yo : col.en) : 'Stories';
+} else if (q) heading.textContent = yo ? 'Àbájáde ìwá' : 'Search results';
+else if (this.filter !== 'all') heading.textContent = this._catLabel(this.filter);
+else heading.textContent = yo ? 'Gbogbo ìtàn' : 'All stories';
+}
+const sc = document.getElementById('home-scroll');
+if (sc) sc.scrollTop = 0;
 this.showScreen('home');
 }
 
@@ -511,6 +698,7 @@ const si = document.getElementById('story-search');
 if (si) si.placeholder = l === 'yo' ? 'Wá ìtàn…' : 'Search stories…';
 // Nav labels are language-specific
 this._buildNav();
+this._renderHomeSections();
 // Rebuild text if story open
 if (this.currentStory) {
 this._buildTextPanel(this.currentStory);
@@ -524,17 +712,27 @@ this.engine.setLang(l);
 }
 
 // ── Theme ─────────────────────────────────────────────────────────────────
-_toggleTheme() {
-this.theme = this.theme === 'dark' ? 'light' : 'dark';
+_applyTheme() {
 document.documentElement.setAttribute('data-theme', this.theme);
 const btn = document.getElementById('theme-btn');
-btn.textContent = this.theme === 'dark' ? '☀️' : '🌙';
-this._showToast(this.theme === 'dark' ? '🌙 Dark mode' : '☀️ Light mode');
+if (btn) btn.innerHTML = this.theme === 'dark' ? THEME_ICONS.sun : THEME_ICONS.moon;
+const meta = document.querySelector('meta[name="theme-color"]');
+if (meta) meta.setAttribute('content', this.theme === 'dark' ? '#10131f' : '#ffffff');
+}
+
+_toggleTheme() {
+this.theme = this.theme === 'dark' ? 'light' : 'dark';
+try { localStorage.setItem('aroba_theme', this.theme); } catch (e) {}
+this._applyTheme();
 }
 
 // ── Filter ────────────────────────────────────────────────────────────────
 _filterStories(cat) {
 this.filter = cat;
+this.collection = null;
+this.calabashOnly = false;
+this._syncNav();
+this._renderHomeSections();
 // Picking a category clears any active search.
 this.search = '';
 const inp = document.getElementById('story-search');
@@ -543,6 +741,7 @@ const clr = document.getElementById('search-clear');
 if (clr) clr.classList.remove('show');
 document.querySelectorAll('[data-cat]').forEach(t => t.classList.toggle('on', t.dataset.cat === cat));
 this._renderGrid();
+this._scrollToStories();
 }
 
 // ── Search ────────────────────────────────────────────────────────────────
@@ -591,7 +790,7 @@ this.recognition.onend = () => this._stopMic();
 this.recognition.start();
 this.isListening = true;
 document.getElementById('mic-btn').classList.add('listening');
-document.getElementById('island').classList.add('live');
+document.getElementById('island')?.classList.add('live');
 this._showToast(this.lang === 'yo' ? '🎙️ Àrọba ń gbọ́ rẹ...' : '🎙️ Listening...');
 }
 
@@ -599,7 +798,7 @@ _stopMic() {
 this.isListening = false;
 this.recognition?.stop();
 document.getElementById('mic-btn').classList.remove('listening');
-document.getElementById('island').classList.remove('live');
+document.getElementById('island')?.classList.remove('live');
 }
 
 // ── AI Chat ───────────────────────────────────────────────────────────────
@@ -633,7 +832,7 @@ return;
 }
 
 const loadEl = this._addAIMsg('...', false, true);
-document.getElementById('island').classList.add('live');
+document.getElementById('island')?.classList.add('live');
 
 const story = this.currentStory;
 const system = `You are Àrọba, the Father of Stories — an ancient Yoruba AI storyteller.
@@ -675,7 +874,7 @@ loadEl.textContent = this.lang === 'yo'
 ? 'Àrọba gbọ́ ọ — ṣùgbọ́n ìsopọ̀ kò ṣiṣẹ́. Ṣàyẹ̀wò kọ́kọ́ rẹ.'
 : 'Àrọba hears you — but the connection failed. Check your API key in settings.';
 } finally {
-document.getElementById('island').classList.remove('live');
+document.getElementById('island')?.classList.remove('live');
 }
 }
 
