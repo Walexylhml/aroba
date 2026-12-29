@@ -95,7 +95,13 @@ class ArobaEngine {
     // Narrate Yoruba only when a real translation exists; else English.
     const text = (this.lang === 'yo' && seg.yo && seg.yo.trim()) ? seg.yo : seg.en;
 
-    const utt = new SpeechSynthesisUtterance(text);
+    // Yoruba names are respelled for the voice only (display unchanged),
+    // so Owu is never spelled O-W-U and Sango sounds like Ṣàngó.
+    const spoken = window.ArobaPronunciation
+      ? window.ArobaPronunciation.respell(text, this.lang)
+      : { text, map: null };
+
+    const utt = new SpeechSynthesisUtterance(spoken.text);
     utt.lang = this.lang === 'yo' ? 'yo' : 'en-NG';
     utt.rate = 0.88;
     utt.pitch = 0.92;
@@ -108,7 +114,12 @@ class ArobaEngine {
     // Word-boundary events → live text highlighting
     utt.onboundary = (e) => {
       if (e.name === 'word' && this.onWordBoundary) {
-        this.onWordBoundary(index, e.charIndex, e.charLength);
+        // Translate spoken-text offsets back to displayed-text offsets.
+        let charIndex = e.charIndex;
+        if (spoken.map && charIndex < spoken.map.length) {
+          charIndex = spoken.map[charIndex];
+        }
+        this.onWordBoundary(index, charIndex, e.charLength);
       }
     };
 
