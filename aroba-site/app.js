@@ -376,13 +376,16 @@ this.calabashOnly = true; this.collection = null;
 this._syncNav(); this._renderHomeSections(); this._renderGrid();
 this._scrollToStories();
 };
+const askFab = document.getElementById('ask-fab');
+if (askFab) askFab.onclick = () => this._toggleAsk(true);
+const chatClose = document.getElementById('chat-close');
+if (chatClose) chatClose.onclick = () => this._toggleAsk(false);
 const navAsk = document.getElementById('nav-ask');
 if (navAsk) navAsk.onclick = () => {
 const s = this.currentStory || this._tonightStory();
 if (!s) return;
 this.openStory(s.id);
-const body = document.querySelector('.chat-body');
-if (body) body.classList.add('open');
+this._toggleAsk(true);
 const input = document.getElementById('chat-input');
 if (input) input.focus();
 };
@@ -444,10 +447,20 @@ this._addAIMsg(this.lang === 'yo'
 ? 'Àrọba ti ṣetan. Tẹ ▶ láti bẹ̀rẹ̀ ìtàn, tàbí béèrè ìbéèrè.'
 : 'Àrọba is ready. Tap ▶ to begin the story, or ask me anything.');
 
+this._toggleAsk(false);
 this.showScreen('player');
 this._activateSegment(0);
 }
 
+_toggleAsk(open) {
+const sheet = document.getElementById('chat-section');
+if (!sheet) return;
+sheet.classList.toggle('open', open);
+if (open) {
+const input = document.getElementById('chat-input');
+if (input) setTimeout(() => input.focus(), 320);
+}
+}
 _goHome() {
 // While narration is playing, ask before leaving: keep it going or stop.
 if (this.engine.isPlaying) {
@@ -603,9 +616,9 @@ el.classList.toggle('inactive', i !== idx);
 // Clear all word highlights
 document.querySelectorAll('.word-span.lit').forEach(s => s.classList.remove('lit'));
 
-// Scroll segment into view
-const segEl = document.getElementById(`seg-${idx}`);
-if (segEl) segEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+// Keep the segment being read on screen: scroll the text container
+// itself so the active segment sits centred in the reading area.
+this._followSegment(idx);
 
 // Shift the themed backdrop
 this._swapStage(this.currentStory, idx);
@@ -617,6 +630,16 @@ document.getElementById('seg-indicator').textContent =
 `${idx + 1} / ${this.currentStory.segments.length}`;
 }
 
+_followSegment(idx) {
+const wrap = document.querySelector('.text-panel-wrap');
+const segEl = document.getElementById(`seg-${idx}`);
+if (!wrap || !segEl) return;
+requestAnimationFrame(() => {
+const top = segEl.offsetTop - (wrap.clientHeight - segEl.offsetHeight) / 2;
+wrap.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+});
+}
+
 // ── Word Highlight ────────────────────────────────────────────────────────
 _highlightWord(segIdx, charIndex, charLen) {
 const words = this._wordsMap[segIdx];
@@ -625,12 +648,47 @@ if (!words) return;
 document.querySelectorAll('.word-span.lit').forEach(s => s.classList.remove('lit'));
 // Find matching word
 const w = words.find(w => charIndex >= w.start && charIndex < w.end);
-if (w) w.el.classList.add('lit');
+if (w) {
+w.el.classList.add('lit');
+const wrap = document.querySelector('.text-panel-wrap');
+if (wrap) {
+const r = w.el.getBoundingClientRect();
+const wr = wrap.getBoundingClientRect();
+if (r.top < wr.top + 24 || r.bottom > wr.bottom - 24) {
+wrap.scrollTo({ top: wrap.scrollTop + (r.top - wr.top) - wrap.clientHeight / 3, behavior: 'smooth' });
+}
+}
+}
 }
 
 // ── Visual Stage (category image, with themed gradient fallback) ───────────
 _setupStage(story) {
 const stage = document.getElementById('video-stage');
+// Fitted cinematic asset, generated once and embedded, if this story
+// has one. Silent loop under the narration; poster shows instantly.
+const asset = window.ArobaAssets && window.ArobaAssets[story.id];
+let vid = document.getElementById('stage-video');
+if (asset) {
+if (!vid) {
+vid = document.createElement('video');
+vid.id = 'stage-video';
+vid.muted = true; vid.loop = true; vid.playsInline = true;
+vid.setAttribute('playsinline', '');
+vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+stage.appendChild(vid);
+}
+vid.style.display = 'block';
+if (vid.getAttribute('src') !== asset.video) {
+vid.src = asset.video;
+vid.poster = asset.poster || '';
+}
+const p = vid.play(); if (p && p.catch) p.catch(() => {});
+const emblem0 = document.getElementById('stage-emblem');
+if (emblem0) emblem0.style.display = 'none';
+stage.style.backgroundImage = 'none';
+return;
+}
+if (vid) { vid.pause(); vid.style.display = 'none'; }
 const img = this._catImage(story.category);
 stage.style.transition = 'background 0.6s ease';
 stage.style.backgroundSize = 'cover';
@@ -679,7 +737,11 @@ stage.style.background = this._stageGradient(story, segIdx);
 // ── Controls ──────────────────────────────────────────────────────────────
 _togglePlay() {
 if (this.engine.isPlaying) this.engine.pause();
-else this.engine.play();
+else {
+// Bring the segment about to be read into view first.
+this._followSegment(this.engine.segmentIndex || 0);
+this.engine.play();
+}
 }
 _prevSeg() { this.engine.seekTo(this.engine.segmentIndex - 1); }
 _nextSeg() { this.engine.seekTo(this.engine.segmentIndex + 1); }
