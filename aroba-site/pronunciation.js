@@ -1,4 +1,4 @@
-// pronunciation.js — Àrọba pronunciation lexicon
+// pronunciation.js, Àrọba pronunciation lexicon
 // Yoruba names must never be guessed by an English TTS voice:
 // "Owu" was being spelled out as O-W-U, "Sango" read as SAN-go.
 // Display text is never changed; only the spoken layer is respelled.

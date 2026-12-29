@@ -443,11 +443,11 @@ padding:28px 40px 56px;
 }
 .story-card{margin-bottom:0;}
 
-/* Splash — centre it instead of pinning to the bottom of a tall screen */
+/* Splash, centre it instead of pinning to the bottom of a tall screen */
 #splash{justify-content:center;padding-bottom:0;}
 .splash-logo{font-size:96px;}
 
-/* Player — centre a comfortable reading column */
+/* Player, centre a comfortable reading column */
 .player-topbar{padding:22px 40px 14px;}
 .video-wrapper{height:40vh;max-height:440px;}
 .text-panel-wrap,.player-controls,.chat-section{
@@ -457,7 +457,7 @@ width:100%;max-width:880px;margin-left:auto;margin-right:auto;
 .segment-block.active{font-size:21px;}
 }
 
-/* ── RESPONSIVE: wide desktop — a touch more breathing room ──── */
+/* ── RESPONSIVE: wide desktop, a touch more breathing room ──── */
 @media (min-width:1280px){
 .story-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));max-width:1440px;}
 }
@@ -520,7 +520,7 @@ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 .mini-meta:hover .mini-title{color:var(--gold2);}
 
 /* ════════════════════════════════════════════════════════════
-   HOME REDESIGN — white light default, dark night edition.
+   HOME REDESIGN, white light default, dark night edition.
    Home with daily proverb, tonight's story, collections that
    change every evening, categories without counters.
    ════════════════════════════════════════════════════════════ */

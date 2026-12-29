@@ -1,15 +1,15 @@
-// app.js — Àrọba UI Manager
+// app.js, Àrọba UI Manager
 'use strict';
 
 // ── Category topic images (Wikimedia Commons, freely licensed) ──────────────
 // One befitting image per category, replacing the old emoji card art.
 const CATEGORY_IMAGES = {
-  'itan-oba': 'https://upload.wikimedia.org/wikipedia/commons/a/a1/WLA_brooklynmuseum_Yoruba_Beaded_Crown_Ade_2.jpg',                                   // Ìtàn Ọba — Yoruba beaded crown (ade)
-  ologun: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/MARKK_C2328_Warrior_Chief_DSC-1248.jpg/1280px-MARKK_C2328_Warrior_Chief_DSC-1248.jpg', // Ológun — warrior chief figure
-  'itan-eru':   'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Badagry_slave_history.jpg/1280px-Badagry_slave_history.jpg',                    // Ìtàn Ẹrú — Badagry slave-history memorial
-  iwe:    'https://upload.wikimedia.org/wikipedia/commons/4/4f/Timbuktu-manuscripts-astronomy-mathematics.jpg',                                    // Ìwé — Timbuktu manuscript
-  orisa:   'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Osun_Osogbo_Scared_Grove_04.jpg/1280px-Osun_Osogbo_Scared_Grove_04.jpg',        // Òrìṣà — Osun-Osogbo grove sculpture
-  obinrin:   'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Moremi_Statue_I.jpg/1280px-Moremi_Statue_I.jpg'                                  // Obìnrin — Moremi statue, Ile-Ife
+  'itan-oba': 'https://upload.wikimedia.org/wikipedia/commons/a/a1/WLA_brooklynmuseum_Yoruba_Beaded_Crown_Ade_2.jpg',                                   // Ìtàn Ọba, Yoruba beaded crown (ade)
+  ologun: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/MARKK_C2328_Warrior_Chief_DSC-1248.jpg/1280px-MARKK_C2328_Warrior_Chief_DSC-1248.jpg', // Ológun, warrior chief figure
+  'itan-eru':   'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Badagry_slave_history.jpg/1280px-Badagry_slave_history.jpg',                    // Ìtàn Ẹrú, Badagry slave-history memorial
+  iwe:    'https://upload.wikimedia.org/wikipedia/commons/4/4f/Timbuktu-manuscripts-astronomy-mathematics.jpg',                                    // Ìwé, Timbuktu manuscript
+  orisa:   'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Osun_Osogbo_Scared_Grove_04.jpg/1280px-Osun_Osogbo_Scared_Grove_04.jpg',        // Òrìṣà, Osun-Osogbo grove sculpture
+  obinrin:   'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Moremi_Statue_I.jpg/1280px-Moremi_Statue_I.jpg'                                  // Obìnrin, Moremi statue, Ile-Ife
 };
 
 // Category colour marks (identity without emoji or counters)
@@ -19,10 +19,10 @@ const CATEGORY_MARKS = {
   diaspora:'#7a5c2e',legends:'#3f7a4e',naija:'#4a6b8a'
 };
 
-// Proverbs of the day — rotate daily. Wording for the owner's native review.
+// Proverbs of the day, rotate daily. Wording for the owner's native review.
 const PROVERBS = [
   {yo:'Bí ọmọ kò bá pàdé àlọ́, yóò pàdé Àrọba; Àrọba ni baba gbogbo àlọ́.',
-   en:'If a child does not find a story, he will find Àrọba — Àrọba is the father of all stories.'},
+   en:'If a child does not find a story, he will find Àrọba. Àrọba is the father of all stories.'},
   {yo:'Ìwà l’ẹ̀wà.', en:'Character is beauty.'},
   {yo:'Àgbà kì í wà l’ọ́jà, k’órí ọmọ tuntun wọ́.',
    en:'An elder is not in the market while a newborn’s head goes crooked.'},
@@ -30,7 +30,7 @@ const PROVERBS = [
    en:'A child’s hand cannot reach the shelf; an elder’s cannot enter the gourd.'}
 ];
 
-// Collections for tonight — the rail re-orders every evening so a
+// Collections for tonight, the rail re-orders every evening so a
 // different collection leads. Each maps to real categories in the library.
 const COLLECTIONS = [
   {key:'courage', en:'For courage', yo:'Fún ìgboyà', cats:['ologun','aare']},
@@ -554,7 +554,7 @@ this._wordsMap = [];
 if (this._isPending(story)) {
 const note = document.createElement('div');
 note.className = 'yo-banner';
-note.textContent = 'Yorùbá ìtumọ̀ ń bọ̀ — a ó fi Gẹ̀ẹ́sì hàn fún ìsinsìnyí · Yoruba translation in progress — showing English for now.';
+note.textContent = 'Yorùbá ìtumọ̀ ń bọ̀, a ó fi Gẹ̀ẹ́sì hàn fún ìsinsìnyí · Yoruba translation in progress, showing English for now.';
 panel.appendChild(note);
 }
 
@@ -776,7 +776,7 @@ this._startMic();
 
 _startMic() {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) { this._showToast('Voice not supported — type instead'); return; }
+if (!SR) { this._showToast('Voice not supported, type instead'); return; }
 this.recognition = new SR();
 this.recognition.lang = this.lang === 'yo' ? 'yo-NG' : 'en-NG';
 this.recognition.interimResults = false;
@@ -811,16 +811,16 @@ this._addUserMsg(q);
 
 // Prompt Àrọba AI (Claude API)
 if (!this.apiKey) {
-// Graceful fallback — built-in wisdom without API
+// Graceful fallback, built-in wisdom without API
 const fallbacks = {
 yo: [
 'Àrọba gbọ́ ọ. Ìtàn ń tẹ̀síwájú nínú ọkàn rẹ́ bí omi odò tó ń ṣàn...',
-'Ọmọ mi, ìmọ̀ tó dára jù kò wà nínú ìwé — ó wà nínú ìtàn tí a ń sọ pẹ̀lú ọkàn.',
+'Ọmọ mi, ìmọ̀ tó dára jù kò wà nínú ìwé, ó wà nínú ìtàn tí a ń sọ pẹ̀lú ọkàn.',
 'Béèrè ìbéèrè rẹ pẹ̀lú ọkàn tó ṣí sílẹ̀, ìdáhùn yóò wá bí òjò ní àárọ̀.'
 ],
 en: [
 'Àrọba hears you. The story continues in your heart like a river flowing...',
-'My child, the deepest wisdom is not in books — it lives in the stories we tell with open hearts.',
+'My child, the deepest wisdom is not in books, it lives in the stories we tell with open hearts.',
 'Ask your question with an open mind, and the answer will come like morning rain.'
 ]
 };
@@ -835,7 +835,7 @@ const loadEl = this._addAIMsg('...', false, true);
 document.getElementById('island')?.classList.add('live');
 
 const story = this.currentStory;
-const system = `You are Àrọba, the Father of Stories — an ancient Yoruba AI storyteller.
+const system = `You are Àrọba, the Father of Stories, an ancient Yoruba AI storyteller.
 You have deep knowledge of Yoruba history, mythology, culture and literature.
 Currently narrating: "${story?.title?.[this.lang] || 'Yoruba Stories'}".
 Speak poetically and wisely, like a griot elder around a moonlit fire.
@@ -871,8 +871,8 @@ utt.rate = 0.88;
 window.speechSynthesis.speak(utt);
 } catch (e) {
 loadEl.textContent = this.lang === 'yo'
-? 'Àrọba gbọ́ ọ — ṣùgbọ́n ìsopọ̀ kò ṣiṣẹ́. Ṣàyẹ̀wò kọ́kọ́ rẹ.'
-: 'Àrọba hears you — but the connection failed. Check your API key in settings.';
+? 'Àrọba gbọ́ ọ, ṣùgbọ́n ìsopọ̀ kò ṣiṣẹ́. Ṣàyẹ̀wò kọ́kọ́ rẹ.'
+: 'Àrọba hears you, but the connection failed. Check your API key in settings.';
 } finally {
 document.getElementById('island')?.classList.remove('live');
 }
