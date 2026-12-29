@@ -21,7 +21,7 @@ const CATEGORY_MARKS = {
 
 // Proverbs of the day, rotate daily. Wording for the owner's native review.
 const PROVERBS = [
-  {yo:'Bí ọmọ kò bá pàdé àlọ́, yóò pàdé Àrọba; Àrọba ni baba gbogbo àlọ́.',
+  {yo:'Bí ọmọ kò bá bá ìtàn, yóò bá Àrọba. Àrọba sì ni baba gbogbo ìtàn.',
    en:'If a child does not find a story, he will find Àrọba. Àrọba is the father of all stories.'},
   {yo:'Ìwà l’ẹ̀wà.', en:'Character is beauty.'},
   {yo:'Àgbà kì í wà l’ọ́jà, k’órí ọmọ tuntun wọ́.',
@@ -158,7 +158,7 @@ if (hero && s) {
 const img = this._catImage(s.category);
 const saved = this.calabash.has(s.id);
 hero.innerHTML = `
-<div class="tonight-card" ${img ? `style="background-image:linear-gradient(to top,rgba(10,10,18,.92),rgba(10,10,18,.05) 58%),url('${img}')"` : `style="background:${s.grad}"`}>
+<div class="tonight-card" ${img ? `style="background-image:linear-gradient(to top,rgba(8,10,20,.94),rgba(8,10,20,.55) 55%,rgba(8,10,20,.45)),url('${img}')"` : `style="background:${s.grad}"`}>
 <div class="tonight-txt">
 <div class="tonight-meta">${this._catLabel(s.category)}${s.yo_full ? ' · Yorùbá ready' : ''}</div>
 <h2>${this._txt(s.title)}</h2>
