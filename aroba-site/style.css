@@ -637,3 +637,27 @@ gap:16px;align-content:start;padding:4px 0 24px;max-width:none;}
 .filter-tabs{grid-template-columns:repeat(6,1fr);}
 .story-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));}
 }
+
+/* Desktop is a web app, not a stretched phone: navigation moves
+   to the top under the header, search aligns to the content
+   column, and interactive surfaces get hover states. The bottom
+   tab bar exists only on phone widths. */
+@media (min-width:768px){
+#home .home-topbar{order:0;}
+#home .home-search{order:1;width:100%;max-width:1240px;margin:0 auto;
+padding:10px 40px 4px;justify-content:flex-start;}
+#home .home-search #story-search{max-width:560px;}
+#home .bottom-nav{order:2;border-top:none;border-bottom:1px solid var(--border);
+justify-content:flex-start;width:100%;max-width:1240px;margin:0 auto;
+padding:6px 40px 12px;gap:10px;}
+#home .home-scroll{order:3;}
+.bnav{border-radius:16px;}
+.bnav.on{background:var(--bg3);}
+.cat-tile:hover,.collection-chip:hover,.story-card:hover{border-color:var(--coral);}
+.story-card{transition:border-color .18s ease,transform .18s ease;}
+.story-card:hover{transform:translateY(-2px);}
+.tonight-play:hover{background:var(--ember2);}
+}
+@media (min-width:1280px){
+#home .home-search,#home .bottom-nav{max-width:1440px;}
+}
