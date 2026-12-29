@@ -688,3 +688,23 @@ padding:4px 9px;color:#f0b84a;}
 #player .chat-body{max-height:46vh;}
 .chat-close{background:none;border:none;color:var(--t3);font-size:16px;cursor:pointer;padding:2px 6px;}
 @media(min-width:768px){#ask-fab{right:32px;bottom:132px;}#player .chat-section{left:auto;right:24px;width:420px;bottom:24px;border-radius:20px;}}
+
+/* Player UX fixes, founder screenshot 2026-12-29.
+   iOS Safari: 100% height ran under the browser chrome, pushing the
+   back button off the top and letting the closed chat sheet peek in
+   at the bottom. dvh tracks the visible viewport. */
+html,body{height:100dvh;}
+#app{height:100dvh;}
+.player-topbar{padding-top:calc(env(safe-area-inset-top,0px) + 14px);}
+/* Closed sheet is fully hidden, not just translated. */
+#player .chat-section{visibility:hidden;pointer-events:none;transition:transform .3s ease,visibility 0s linear .3s;}
+#player .chat-section.open{visibility:visible;pointer-events:auto;transition:transform .3s ease;}
+/* Ask icon docks at the lower right inside the controls bar, so it
+   never sits on top of story text. */
+#ask-fab{bottom:14px;right:14px;width:50px;height:50px;}
+.player-controls{padding-right:78px;}
+.text-panel-wrap{padding-bottom:28px;}
+@media(min-width:768px){#ask-fab{right:28px;bottom:22px;}.player-controls{padding-right:96px;}}
+/* Back chip on Home when a collection, category or Calabash view is active. */
+#home-back{display:none;align-items:center;gap:6px;margin:10px 16px 0;padding:8px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--bg2);color:var(--t1);font-size:13px;font-weight:700;cursor:pointer;}
+#home-back.show{display:inline-flex;}
