@@ -631,6 +631,31 @@ if (w) w.el.classList.add('lit');
 // ── Visual Stage (category image, with themed gradient fallback) ───────────
 _setupStage(story) {
 const stage = document.getElementById('video-stage');
+// Fitted cinematic asset, generated once and embedded, if this story
+// has one. Silent loop under the narration; poster shows instantly.
+const asset = window.ArobaAssets && window.ArobaAssets[story.id];
+let vid = document.getElementById('stage-video');
+if (asset) {
+if (!vid) {
+vid = document.createElement('video');
+vid.id = 'stage-video';
+vid.muted = true; vid.loop = true; vid.playsInline = true;
+vid.setAttribute('playsinline', '');
+vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+stage.appendChild(vid);
+}
+vid.style.display = 'block';
+if (vid.getAttribute('src') !== asset.video) {
+vid.src = asset.video;
+vid.poster = asset.poster || '';
+}
+const p = vid.play(); if (p && p.catch) p.catch(() => {});
+const emblem0 = document.getElementById('stage-emblem');
+if (emblem0) emblem0.style.display = 'none';
+stage.style.backgroundImage = 'none';
+return;
+}
+if (vid) { vid.pause(); vid.style.display = 'none'; }
 const img = this._catImage(story.category);
 stage.style.transition = 'background 0.6s ease';
 stage.style.backgroundSize = 'cover';
