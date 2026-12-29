@@ -666,7 +666,7 @@ const reply = data.content?.[0]?.text || 'Àrọba hears you...';
 this.chatHistory.push({ role: 'assistant', content: reply });
 loadEl.textContent = reply;
 // Speak the response
-const utt = new SpeechSynthesisUtterance(reply);
+const utt = new SpeechSynthesisUtterance(window.ArobaPronunciation ? window.ArobaPronunciation.spokenText(reply, this.lang) : reply);
 utt.lang = this.lang === 'yo' ? 'yo' : 'en-NG';
 utt.rate = 0.88;
 window.speechSynthesis.speak(utt);
@@ -700,7 +700,7 @@ d.appendChild(bubble);
 log.appendChild(d);
 log.scrollTop = log.scrollHeight;
 if (speak) {
-const u = new SpeechSynthesisUtterance(text);
+const u = new SpeechSynthesisUtterance(window.ArobaPronunciation ? window.ArobaPronunciation.spokenText(text, this.lang) : text);
 u.lang = this.lang === 'yo' ? 'yo' : 'en-NG';
 u.rate = 0.88;
 window.speechSynthesis.speak(u);
