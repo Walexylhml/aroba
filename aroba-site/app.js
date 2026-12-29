@@ -464,6 +464,8 @@ this._addAIMsg(this.lang === 'yo'
 : 'Àrọba is ready. Tap ▶ to begin the story, or ask me anything.');
 
 this._toggleAsk(false);
+const wrap0 = document.querySelector('.text-panel-wrap');
+if (wrap0) wrap0.scrollTop = 0;
 if (!this._fromHistory) history.pushState({ aroba: 'player', id: story.id }, '');
 this.showScreen('player');
 this._activateSegment(0);
@@ -652,7 +654,11 @@ const wrap = document.querySelector('.text-panel-wrap');
 const segEl = document.getElementById(`seg-${idx}`);
 if (!wrap || !segEl) return;
 requestAnimationFrame(() => {
-const top = segEl.offsetTop - (wrap.clientHeight - segEl.offsetHeight) / 2;
+// Tall segments align to their start so the story reads from the
+// beginning; short ones centre in the reading area.
+const top = segEl.offsetHeight >= wrap.clientHeight
+? segEl.offsetTop - 8
+: segEl.offsetTop - (wrap.clientHeight - segEl.offsetHeight) / 2;
 wrap.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 });
 }
