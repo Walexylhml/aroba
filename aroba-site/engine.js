@@ -101,45 +101,62 @@ class ArobaEngine {
       ? window.ArobaPronunciation.respell(text, this.lang)
       : { text, map: null };
 
-    const utt = new SpeechSynthesisUtterance(spoken.text);
-    utt.lang = this.lang === 'yo' ? 'yo' : 'en-NG';
-    utt.rate = 0.88;
-    utt.pitch = 0.92;
-    utt.volume = 1.0;
+    // Storytelling cadence: speak sentence by sentence with a breath
+    // between sentences, instead of one flat robotic run. Rate and
+    // pitch sit in a warm narrator range, not the system default.
+    const chunks = [];
+    const sentenceRe = /[^.!?]+[.!?]+["'”’)]*\s*|[^.!?]+$/g;
+    let m;
+    while ((m = sentenceRe.exec(spoken.text)) !== null) {
+      if (m[0].trim()) chunks.push({ text: m[0], offset: m.index });
+      if (m.index === sentenceRe.lastIndex) sentenceRe.lastIndex++;
+    }
+    if (!chunks.length) chunks.push({ text: spoken.text, offset: 0 });
 
-    // Pick best available voice (warm, male, storytelling where possible)
     const preferred = this._pickVoice();
-    if (preferred) utt.voice = preferred;
-
-    // Word-boundary events → live text highlighting
-    utt.onboundary = (e) => {
-      if (e.name === 'word' && this.onWordBoundary) {
-        // Translate spoken-text offsets back to displayed-text offsets.
-        let charIndex = e.charIndex;
-        if (spoken.map && charIndex < spoken.map.length) {
-          charIndex = spoken.map[charIndex];
-        }
-        this.onWordBoundary(index, charIndex, e.charLength);
-      }
-    };
-
-    // Segment end → advance
-    utt.onend = () => {
+    let chunkIdx = 0;
+    const speakChunk = () => {
       if (!this.isPlaying) return;
-      this.segmentIndex = index + 1;
-      if (this.onSegmentChange) this.onSegmentChange(this.segmentIndex);
-      setTimeout(() => this._speakSegment(this.segmentIndex), 120);
+      if (chunkIdx >= chunks.length) {
+        this.segmentIndex = index + 1;
+        if (this.onSegmentChange) this.onSegmentChange(this.segmentIndex);
+        // A longer pause between segments, like turning a page.
+        setTimeout(() => this._speakSegment(this.segmentIndex), 450);
+        return;
+      }
+      const chunk = chunks[chunkIdx];
+      const utt = new SpeechSynthesisUtterance(chunk.text);
+      utt.lang = this.lang === 'yo' ? 'yo' : 'en-NG';
+      utt.rate = this.lang === 'yo' ? 0.86 : 0.93;
+      utt.pitch = 0.95;
+      utt.volume = 1.0;
+      if (preferred) utt.voice = preferred;
+      utt.onboundary = (e) => {
+        if (e.name === 'word' && this.onWordBoundary) {
+          let charIndex = chunk.offset + e.charIndex;
+          if (spoken.map && charIndex < spoken.map.length) {
+            charIndex = spoken.map[charIndex];
+          }
+          this.onWordBoundary(index, charIndex, e.charLength);
+        }
+      };
+      utt.onend = () => {
+        if (!this.isPlaying) return;
+        chunkIdx++;
+        // Breath between sentences.
+        setTimeout(speakChunk, chunkIdx < chunks.length ? 180 : 0);
+      };
+      utt.onerror = (e) => {
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        console.warn('[ArobaEngine] TTS error:', e.error);
+        chunkIdx++;
+        setTimeout(speakChunk, 200);
+      };
+      this.currentUtt = utt;
+      this.synth.speak(utt);
     };
-
-    utt.onerror = (e) => {
-      if (e.error === 'interrupted') return; // Normal on cancel()
-      console.warn('[ArobaEngine] TTS error:', e.error);
-      // Retry once
-      setTimeout(() => this._speakSegment(index), 300);
-    };
-
-    this.currentUtt = utt;
-    this.synth.speak(utt);
+    speakChunk();
+    return;
   }
 
   // Choose the most natural narration voice available.
@@ -170,7 +187,7 @@ class ArobaEngine {
   // ordered with the richer storytelling voices first.
   _pickMaleEnglish(voices) {
     const names = [
-      'google uk english male', 'daniel', 'microsoft ryan', 'microsoft guy',
+      'microsoft christopher', 'microsoft ryan natural', 'google uk english male', 'daniel', 'microsoft guy natural', 'microsoft ryan', 'microsoft guy',
       'microsoft mark', 'microsoft george', 'rishi', 'arthur', 'oliver',
       'alex', 'fred', 'aaron', 'reed', 'male'
     ];
