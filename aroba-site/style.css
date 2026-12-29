@@ -724,3 +724,8 @@ html,body{height:100dvh;}
 .video-wrapper{height:auto;aspect-ratio:16/9;max-height:38dvh;}
 #stage-video{object-position:center 28%;}
 }
+/* Back and home must always be reachable: pin the player top bar to
+   the visible top on phones, whatever Safari does with viewport. */
+@media(max-width:767px){
+.player-topbar{position:fixed;top:0;left:0;right:0;z-index:40;}
+}
