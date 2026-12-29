@@ -210,6 +210,8 @@ const home = document.getElementById('nav-home');
 const cal = document.getElementById('nav-calabash');
 if (home) home.classList.toggle('on', !this.calabashOnly);
 if (cal) cal.classList.toggle('on', this.calabashOnly);
+const hb = document.getElementById('home-back');
+if (hb) hb.classList.toggle('show', !!(this.calabashOnly || this.collection || (this.filter && this.filter !== 'all')));
 }
 
 _buildNav() {
@@ -376,6 +378,20 @@ this.calabashOnly = true; this.collection = null;
 this._syncNav(); this._renderHomeSections(); this._renderGrid();
 this._scrollToStories();
 };
+window.addEventListener('popstate', () => {
+const player = document.getElementById('player');
+if (player && player.classList.contains('active')) {
+this.engine.stop(); this._hideMini(); this._toggleAsk(false);
+this.showScreen('home');
+}
+});
+const homeBack = document.getElementById('home-back');
+if (homeBack) homeBack.onclick = () => {
+this.calabashOnly = false; this.collection = null; this.filter = 'all'; this.search = ''; const si=document.getElementById('story-search'); if (si) si.value=''; this._buildNav();
+this._syncNav(); this._renderHomeSections(); this._renderGrid();
+const sc = document.getElementById('home-scroll');
+if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+};
 const askFab = document.getElementById('ask-fab');
 if (askFab) askFab.onclick = () => this._toggleAsk(true);
 const chatClose = document.getElementById('chat-close');
@@ -448,6 +464,7 @@ this._addAIMsg(this.lang === 'yo'
 : 'Àrọba is ready. Tap ▶ to begin the story, or ask me anything.');
 
 this._toggleAsk(false);
+if (!this._fromHistory) history.pushState({ aroba: 'player', id: story.id }, '');
 this.showScreen('player');
 this._activateSegment(0);
 }
