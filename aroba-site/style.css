@@ -714,3 +714,18 @@ html,body{height:100dvh;}
 @media(max-width:767px){.video-wrapper{height:32%;}}
 .player-controls{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);}
 .player-topbar{background:linear-gradient(to bottom,rgba(12,9,2,.92),rgba(12,9,2,.55) 70%,transparent);}
+
+/* Founder screenshot 2026-12-29, round 3: app taller than the visible
+   Safari viewport (top cropped, dead space under controls), video
+   frame cropped to a strip. Pin the app to the visible viewport and
+   give the stage a true 16:9 frame on phones. */
+#app{position:fixed;inset:0;height:auto;}
+@media(max-width:767px){
+.video-wrapper{height:auto;aspect-ratio:16/9;max-height:38dvh;}
+#stage-video{object-position:center 28%;}
+}
+/* Back and home must always be reachable: pin the player top bar to
+   the visible top on phones, whatever Safari does with viewport. */
+@media(max-width:767px){
+.player-topbar{position:fixed;top:0;left:0;right:0;z-index:40;}
+}
