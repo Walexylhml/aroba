@@ -702,7 +702,11 @@ vid.poster = asset.poster || '';
 const p = vid.play(); if (p && p.catch) p.catch(() => {});
 const emblem0 = document.getElementById('stage-emblem');
 if (emblem0) emblem0.style.display = 'none';
-stage.style.backgroundImage = 'none';
+// Poster as stage backdrop too, so the stage is never black while
+// the video loads or if autoplay is refused.
+stage.style.backgroundImage = asset.poster ? `url('${asset.poster}')` : 'none';
+stage.style.backgroundSize = 'cover';
+stage.style.backgroundPosition = 'center';
 return;
 }
 if (vid) { vid.pause(); vid.style.display = 'none'; }
