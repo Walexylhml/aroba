@@ -1,6 +1,6 @@
-// engine.js — Àrọba Sync Engine
+// engine.js, Àrọba Sync Engine
 // Drives TTS narration in lockstep with video and text highlighting.
-// Uses Web Speech API (built into all modern browsers — no API key needed).
+// Uses Web Speech API (built into all modern browsers, no API key needed).
 
 class ArobaEngine {
   constructor() {
@@ -17,7 +17,7 @@ class ArobaEngine {
     this.onPlayStateChange= null; // (isPlaying) => void
     this.onStoryEnd = null;       // () => void
 
-    // Guard: Chrome bug — synth stops after ~15s without this ping
+    // Guard: Chrome bug, synth stops after ~15s without this ping
     this._keepAliveTimer = null;
   }
 
@@ -143,7 +143,7 @@ class ArobaEngine {
   }
 
   // Choose the most natural narration voice available.
-  // English narration should sound like a warm, male storyteller — not the
+  // English narration should sound like a warm, male storyteller, not the
   // default (often female) system voice. Nigerian / British English first.
   _pickVoice() {
     const voices = this.synth.getVoices();

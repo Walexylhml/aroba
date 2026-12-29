@@ -1,80 +1,55 @@
 <!DOCTYPE html>
-<html lang="yo" data-theme="dark">
+<html lang="yo" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <!-- This site is hosted on Netlify. Anyone can build and deploy a site
 like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=cf8f14b7-215d-4fc1-8ad1-3ce26cd4fa25
 Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0C0902">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Àrọba">
-<meta name="description" content="Àrọba — AI-powered Yoruba cultural storytelling">
-<title>Àrọba — Father of Stories</title>
+<meta name="description" content="Àrọba: Yoruba cultural storytelling">
+<title>Àrọba: Father of Stories</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- ════════════════════════════════════════════════════════
-DYNAMIC ISLAND
-════════════════════════════════════════════════════════ -->
-<div id="island">
-<div class="i-cam"></div>
-<div class="i-bars">
-<div class="ibar"></div><div class="ibar"></div><div class="ibar"></div>
-<div class="ibar"></div><div class="ibar"></div>
-</div>
-<span class="i-lbl">Àrọba ń gbọ́...</span>
-</div>
-
-<div id="app">
-
-<!-- ════════════════════════════════════════════════════════
-SPLASH SCREEN
-════════════════════════════════════════════════════════ -->
-<div id="splash" class="screen active">
-<div class="splash-bg"></div>
-<div class="splash-overlay"></div>
-<div class="splash-content">
-<div class="splash-logo">Àrọba</div>
-<div class="splash-tagline">Baba Àlọ · Father of Stories</div>
-<div class="splash-adage" id="splash-adage">
-"Bí ọmọ kò bá pàdé àlọ, yóò pàdé Àrọba<br>Àrọba ni baba gbogbo àlọ"
-</div>
-<div class="splash-lang">
-<button data-lang="yo" class="on" id="home-lang-yo" onclick="app.splashLang('yo')">Yorùbá</button>
-<button data-lang="en" id="home-lang-en" onclick="app.splashLang('en')">English</button>
-</div>
-<button class="splash-enter" id="splash-enter" onclick="app.enterApp()">Wọlé — Enter</button>
-</div>
-</div>
-
-<!-- ════════════════════════════════════════════════════════
 HOME SCREEN
 ════════════════════════════════════════════════════════ -->
-<div id="home" class="screen">
+<div id="home" class="screen active">
 <div class="home-topbar">
-<div class="home-logo" id="home-logo" role="button" tabindex="0" title="Padà sílé · Home">Àrọba</div>
+<div class="home-logo" id="home-logo" role="button" tabindex="0" title="Padà sílé · Home">Àrọba<span>.</span></div>
 <div class="topbar-actions">
 <div class="lang-pill">
 <button data-lang="yo" class="on" onclick="app._setLang('yo')">YO</button>
 <button data-lang="en" onclick="app._setLang('en')">EN</button>
 </div>
-<button class="icon-btn" id="theme-btn" onclick="app._toggleTheme()" title="Toggle theme">🌙</button>
-<button class="icon-btn" id="settings-btn" title="Settings">⚙️</button>
+<button class="icon-btn" id="theme-btn" onclick="app._toggleTheme()" title="Toggle theme" aria-label="Toggle theme"></button>
+<button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></button>
 </div>
 </div>
 
 <!-- App-wide search -->
 <div class="home-search">
-<span class="search-ic">🔍</span>
+<span class="search-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span>
 <input id="story-search" type="search" autocomplete="off" placeholder="Search stories…" aria-label="Search stories">
 <button class="search-clear" id="search-clear" type="button" title="Clear" aria-label="Clear search">✕</button>
 </div>
 
-<!-- Category filter tabs -->
+
+<div class="home-scroll" id="home-scroll">
+<div class="weave" aria-hidden="true"></div>
+<section class="owe-card" id="owe-card"></section>
+<div class="sec-head"><span id="tonight-label">Tonight's story</span><span class="sec-note" id="tonight-note">changes daily</span></div>
+<section id="tonight-hero"></section>
+<div class="sec-head"><span id="collections-label">Collections for tonight</span><span class="sec-note">new every evening</span></div>
+<div class="collections-rail" id="collections-rail"></div>
+<div class="sec-head"><span id="categories-label">Categories</span></div>
+<!-- Categories (no counters) -->
 <div class="filter-tabs" id="filter-tabs">
 <button class="ftab on" data-cat="all">Gbogbo</button>
 <button class="ftab" data-cat="history">Ìtàn Ọba</button>
@@ -85,10 +60,17 @@ HOME SCREEN
 <button class="ftab" data-cat="women">Obìnrin</button>
 </div>
 
+<div class="sec-head"><span id="stories-label">Stories</span></div>
 <!-- Story grid -->
 <div class="story-grid" id="story-grid">
 <!-- Populated by app.js -->
 </div>
+</div><!-- /home-scroll -->
+<nav class="bottom-nav" aria-label="Main">
+<button class="bnav on" id="nav-home" type="button"><span class="bnav-ic">⌂</span>Home</button>
+<button class="bnav" id="nav-calabash" type="button"><span class="bnav-ic">◍</span>Calabash</button>
+<button class="bnav" id="nav-ask" type="button"><span class="bnav-ic">◐</span>Ask Àrọba</button>
+</nav>
 </div>
 
 <!-- ════════════════════════════════════════════════════════
@@ -181,7 +163,7 @@ PLAYER SCREEN
 <button class="mini-btn" id="mini-play" type="button" title="Play / Pause" aria-label="Play or pause">⏸</button>
 <div class="mini-meta" id="mini-return" role="button" tabindex="0" title="Return to story">
 <div class="mini-label">▶ Now playing · tap to return</div>
-<div class="mini-title" id="mini-title">—</div>
+<div class="mini-title" id="mini-title"></div>
 </div>
 <button class="mini-btn mini-stop" id="mini-stop" type="button" title="Stop" aria-label="Stop">■</button>
 </div>
@@ -225,26 +207,6 @@ Padà · Cancel
 
 <!-- Patch: extra bindings needed after DOM ready -->
 <script>
-// Extend app with splash methods
-ArobaApp.prototype.splashLang = function(l) {
-this.lang = l;
-document.querySelectorAll('[data-lang]').forEach(el => {
-el.classList.toggle('on', el.dataset.lang === l);
-});
-const adages = {
-yo: '"Bí ọmọ kò bá pàdé àlọ, yóò pàdé Àrọba<br>Àrọba ni baba gbogbo àlọ"',
-en: '"If a child does not find a story, he will find Àrọba<br>Àrọba is the father of all stories"'
-};
-document.getElementById('splash-adage').innerHTML = adages[l];
-document.getElementById('splash-enter').textContent = l === 'yo' ? 'Wọlé — Enter' : 'Enter — Wọlé';
-};
-
-ArobaApp.prototype.enterApp = function() {
-this.engine.setLang(this.lang);
-this._renderGrid();
-this.showScreen('home');
-};
-
 // Settings btn2
 window.addEventListener('DOMContentLoaded', () => {
 const sb2 = document.getElementById('settings-btn2');
