@@ -611,3 +611,29 @@ font-size:10px;color:var(--t3);font-weight:600;padding:2px 14px;}
 .bnav-ic{font-size:17px;line-height:1;}
 .bnav.on{color:var(--t1);}
 .mini-player{bottom:76px;}
+
+/* Desktop: use the width, don't stretch the phone layout.
+   Content column caps and centres; categories and stories
+   become real grids; the bottom nav becomes a centred bar. */
+@media (min-width:768px){
+.home-scroll{width:100%;max-width:1240px;margin:0 auto;padding:0 40px 32px;}
+.owe-card{padding:20px 22px;}
+.owe-text{font-size:24px;max-width:760px;}
+.tonight-card{min-height:320px;}
+.tonight-txt{padding:26px;max-width:720px;}
+.tonight-txt h2{font-size:44px;}
+.tonight-txt p{font-size:14px;}
+.collections-rail{flex-wrap:wrap;overflow:visible;}
+.filter-tabs{grid-template-columns:repeat(4,1fr);gap:10px;padding:0;}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+gap:16px;align-content:start;padding:4px 0 24px;max-width:none;}
+.story-card{margin-bottom:0;}
+.bottom-nav{justify-content:center;gap:28px;}
+.bnav{flex-direction:row;gap:7px;font-size:12px;padding:6px 16px;}
+.bnav-ic{font-size:15px;}
+}
+@media (min-width:1280px){
+.home-scroll{max-width:1440px;}
+.filter-tabs{grid-template-columns:repeat(6,1fr);}
+.story-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));}
+}
