@@ -678,3 +678,13 @@ padding:4px 9px;color:#f0b84a;}
 .badge{background:rgba(8,10,20,.82);color:#f8d070;backdrop-filter:blur(4px);}
 .back-btn{background:rgba(8,10,20,.72);backdrop-filter:blur(4px);}
 .card-mark{box-shadow:0 1px 6px rgba(0,0,0,.55);}
+
+/* Ask Àrọba floating icon + bottom sheet. The chat leaves the player
+   flow, so controls drop to the bottom and reading space grows. */
+#ask-fab{position:absolute;right:16px;bottom:118px;z-index:30;width:56px;height:56px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--ember),var(--gold));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(208,64,0,.45);cursor:pointer;transition:transform .15s;}
+#ask-fab:hover{transform:scale(1.07);}
+#player .chat-section{position:absolute;left:0;right:0;bottom:0;z-index:31;transform:translateY(105%);transition:transform .3s ease;border-top:1.5px solid var(--border);border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);}
+#player .chat-section.open{transform:translateY(0);}
+#player .chat-body{max-height:46vh;}
+.chat-close{background:none;border:none;color:var(--t3);font-size:16px;cursor:pointer;padding:2px 6px;}
+@media(min-width:768px){#ask-fab{right:32px;bottom:132px;}#player .chat-section{left:auto;right:24px;width:420px;bottom:24px;border-radius:20px;}}
